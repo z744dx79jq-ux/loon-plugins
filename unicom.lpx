@@ -1,0 +1,24 @@
+#!name=中国联通 · 净化与签到
+#!desc=中国联通 App 去广告净化 + 每日多账号自动签到（Surge 模块转 Loon，脚本引用原作者 Tag36）。开关写死默认值，App 内「我的 → 我的订单旁 → 净化设置」可改。
+#!author=Tag36 (Loon conversion)
+#!homepage=https://github.com/Tag36/Surge
+
+[Rule]
+DOMAIN,smartad.10010.com,REJECT
+DOMAIN,playback.newbuy.chinaunicom.cn,REJECT
+
+[Rewrite]
+^https://img\.client\.10010\.com/homepopup/index\.html - reject
+^https://img\.client\.10010\.com/unicompure/tab_sign_unsel\.png(\?.*)?$ https://raw.githubusercontent.com/z744dx79jq-ux/loon-plugins/main/unicom/tab_sign_unsel.png 302
+^https://img\.client\.10010\.com/unicompure/tab_sign_sel\.png(\?.*)?$ https://raw.githubusercontent.com/z744dx79jq-ux/loon-plugins/main/unicom/tab_sign_sel.png 302
+^https://img\.client\.10010\.com/unicompure/tab_kefu_unsel\.png(\?.*)?$ https://raw.githubusercontent.com/z744dx79jq-ux/loon-plugins/main/unicom/tab_kefu_unsel.png 302
+^https://img\.client\.10010\.com/unicompure/tab_kefu_sel\.png(\?.*)?$ https://raw.githubusercontent.com/z744dx79jq-ux/loon-plugins/main/unicom/tab_kefu_sel.png 302
+
+[Script]
+http-response ^https://(img\.client\.10010\.com/(homejingxuan12|myinfo12)/index\.html(\?|$)|m\.client\.10010\.com/(mobileService/customer/(accountListData|getclientconfig)\.htm(\?|$)|mobileService/activity/homePopUpActivityNew\.htm(\?|$)|clientIndex/api/v1/index/(queryIndexCfig|queryIndexExclusiveOffers|queryOMO|queryIndexWaterfall)/|clientIndex/homefusion/fuInter(\?|$)|clientIndex/v1/api/(navHome|query517Active|serviceReminder)(\?|$)|mobileserviceNine/api/v1/(index/queryCfig|homeService/getServiceHomeMarketingBits)(\?|$)|mobileserviceimportant/customer/querySmartServicekhd\.htm(\?|$)|getDataFromService\?.*methodType=topAdGet|search_service/search/searchScrollWord(\?|$)|clientMyPage/v1/api/(getMyUnicomDate|newUserInfo|precisionKeyAndActivity|myPoints|aggregateFloorConfig|getDeviceInfo|myColorfulRingtone|myRecommend|copywritingAdvertisement|myWallet)(\?|$))|activity\.10010\.com/activityRecharge2026/pop/queryPopInfo(\?|$)), script-path=https://raw.githubusercontent.com/Tag36/Surge/refs/heads/main/unicom-ad-clean.js?v=1.3.2, requires-body=true, timeout=30, argument="WithSign=true&EnableSign=true&SignCapture=true&HideNearbyTab=true&HideHomeTabs=true&HideHomeFeed=true&HideReminder=false&HideMyDevice=true&HideMyPoints=true&HideMyWallet=true&HideMyGrid=true", tag=Unicom-Ad-Clean
+http-request ^https://img\.client\.10010\.com/unicompure/(save|reset|clear_sign)(\?|$), script-path=https://raw.githubusercontent.com/Tag36/Surge/refs/heads/main/unicom-ad-clean.js?v=1.3.2, requires-body=true, timeout=10, argument="WithSign=true&EnableSign=true&SignCapture=true&HideNearbyTab=true&HideHomeTabs=true&HideHomeFeed=true&HideReminder=false&HideMyDevice=true&HideMyPoints=true&HideMyWallet=true&HideMyGrid=true", tag=Unicom-Pure-Settings
+http-request ^https://(loginxx\.10010\.com/mobileService/onLine\.htm|act\.10010\.com/SigninApp/convert/getTelephone|activity\.10010\.com/sixPalaceGridTurntableLottery/signin/(getIntegral|getContinuous))(\?|$), script-path=https://raw.githubusercontent.com/Tag36/Surge/refs/heads/main/unicom_sign.js?v=1.0.5, requires-body=true, timeout=15, argument="EnableSign=true&SignCapture=true", tag=Unicom-Sign-Capture
+cron "15 8 * * *", script-path=https://raw.githubusercontent.com/Tag36/Surge/refs/heads/main/unicom_sign.js?v=1.0.5, timeout=120, argument="EnableSign=true&SignCapture=true", tag=Unicom-Sign-Task
+
+[MITM]
+hostname = %APPEND% m.client.10010.com, img.client.10010.com, activity.10010.com, act.10010.com, loginxx.10010.com
